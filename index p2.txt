@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Encartes de Ofertas - Instagram Stories (Motion)</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* [SEÇÃO CSS] */
+        :root {
+            --black-friday-bg: #000000;
+            --black-friday-text: #FFD700; /* Amarelo */
+            --black-friday-secondary: #DC143C; /* Vermelho */
+            --orange-highlight: #FFA500; /* Laranja para a memória/RAM */
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            display: flex;
+            gap: 20px;
+        }
+        #controles {
+            width: 300px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .control-group {
+            margin-bottom: 15px;
+        }
+        .control-group-inline {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        .control-group-inline input[type="checkbox"] {
+            width: auto;
+            margin-right: 5px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600; 
+        }
+        select, input[type="text"], input[type="number"], input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        input[type="number"] {
+            font-size: 1.2em;
+            color: var(--black-friday-secondary);
+        }
+
+        #encarte-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* ESTILO ORIGINAL DO ENCARTE */
+        #encarte-preview {
+            width: 337.5px;
+            height: 600px; 
+            
+            background-color: var(--black-friday-bg);
+            border: 5px solid var(--black-friday-secondary);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            display: flex; 
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between; 
+            
+            margin: 0 auto; 
+            flex-shrink: 0;
+            transition: all 0.3s ease; 
+        }
+        
+        /* === TEMA DE NATAL ADICIONADO === */
+        .tema-natal {
+            background-color: transparent !important;
+            /* Fundo de Natal */
+            background-image: url('https://i.ibb.co/LDpntyXv/Design-sem-nome-2.jpg');
+            background-size: cover; 
+            background-position: center; 
+            background-repeat: no-repeat;
+            border-color: #FFD700 !important; /* Borda Dourada */
+        }
+        /* Esconde o texto BLACK FRIDAY no tema Natal */
+        .tema-natal::before {
+             content: none !important;
+        }
+        /* FIM TEMA NATAL */
+        
+        #encarte-preview::before {
+            content: "BLACK FRIDAY";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            font-size: 6em; 
+            color: rgba(255, 255, 255, 0.05);
+            font-weight: 900;
+            font-family: 'Luckiest Guy', cursive; 
+            z-index: 1;
+            white-space: nowrap; 
+        }
+        
+        /* LOGO DO TEMA (Substituído de #logo-black-friday-img para #logo-tema-img) */
+        #logo-tema-img {
+            max-width: 48%;
+            height: auto;
+            z-index: 5; 
+            position: absolute; 
+            top: 0px; 
+            left: 50%;
+            transform: translateX(-50%); 
+            filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.8));
+            transition: all 0.3s ease; 
+        }
+        
+        /* Movimento da Logo quando Preço Oculto */
+        .layout-maximize-produto #logo-tema-img {
+            left: auto;
+            right: 0px; 
+            transform: translateX(0); 
+        }
+        
+        /* LOGO PERSONALIZADA (CANTO INFERIOR ESQUERDO) */
+        #logo-personalizada {
+            position: absolute;
+            bottom: 1px; 
+            left: 5px;   
+            transform: none; 
+            
+            max-width: 100px; 
+            max-height: 100px; 
+            object-fit: contain;
+            z-index: 5;
+            pointer-events: none; 
+            margin: 0;
+        }
+        
+        /* POSICIONAMENTO DO INSTAGRAM */
+        #instagram-top-left {
+            position: absolute;
+            top: 15px; 
+            left: 15px; 
+            z-index: 10; 
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.85em;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5); 
+        }
+        /* ESTILO PARA o ÍCONE PNG DO INSTAGRAM NO TOPO */
+        .instagram-badge-top-png { 
+            width: 22px;
+            height: 22px;
+            vertical-align: middle;
+        }
+
+        #conteudo-oferta {
+            position: relative;
+            z-index: 2;
+            padding: 25px 15px; 
+            width: 100%;
+            flex-grow: 1; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease; 
+        }
+        
+        /* === ESTILOS PADRÃO DO PRODUTO (Preço Ativo) === */
+        #produto-imagem {
+            max-width: 80%;
+            max-height: 200px; 
+            object-fit: contain;
+            margin: 15px 0 0 0; 
+            z-index: 3; 
+            transition: all 0.3s ease;
+        }
+        
+        #produto-nome {
+            font-family: 'Poppins', sans-serif;
+            color: #fff;
+            font-size: 1.6em; 
+            font-weight: 700; 
+            margin-top: -10px; 
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.4);
+            z-index: 3;
+            transition: all 0.3s ease; 
+        }
+        
+        /* NOVO: Estilo para o Display de Memória/RAM (SPAN) */
+        #memoria-ram-display { 
+            background-color: var(--orange-highlight);
+            color: #000; 
+            border: 2px solid #FFD700; 
+            border-radius: 5px;
+            padding: 3px 8px; 
+            font-size: 0.9em; 
+            font-weight: 700;
+            margin-top: 10px; 
+            margin-bottom: 5px;
+            z-index: 4;
+            display: none; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            text-align: center;
+            white-space: nowrap; 
+            align-self: center;
+        }
+        /* Oculta o <select> original do encarte */
+        #memoria-ram-select-encarte { 
+            display: none !important;
+        }
+
+
+        /* === ESTILOS ALTERNATIVOS DO PRODUTO (Preço Oculto) === */
+        .layout-maximize-produto #produto-imagem {
+            max-width: 90%;
+            max-height: 400px; 
+            margin: 0;
+            margin-top: 30px;
+        }
+        .layout-maximize-produto #produto-nome {
+            font-size: 1.8em;
+            margin-top: 15px;
+        }
+
+
+        /* POSICIONAMENTO DO PREÇO (Centro inferior) */
+        #preco-container {
+            position: absolute;
+            bottom: 60px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            z-index: 4; 
+            text-align: center; 
+            pointer-events: none; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            transition: opacity 0.3s ease; 
+        }
+        
+        #parcela-info {
+            position: absolute;
+            top: 5px; 
+            right: 100%; 
+            color: orange; 
+            font-size: 1.2em; 
+            font-weight: 700;
+            margin-right: 5px;
+            display: none; 
+            font-family: 'Poppins', sans-serif; 
+            white-space: nowrap;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        #condicao-pagamento {
+            color: var(--black-friday-text);
+            background-color: transparent; 
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 1.2em; 
+            font-weight: 700;
+            margin-top: 5px; 
+            margin-bottom: 0;
+            box-shadow: none; 
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.2;
+            text-transform: uppercase; 
+        }
+
+        /* ESTILO: Diminui a fonte em 40% apenas para a condição "EM ATÉ 12X NO CARTÃO" */
+        .texto-pequeno-cartao {
+            font-size: 0.72em !important;
+            white-space: nowrap; 
+        }
+
+        /* AJUSTES NO PREÇO */
+        #produto-preco {
+            background-color: transparent;
+            color: var(--black-friday-text); 
+            padding: 0; 
+            border-radius: 0;
+            font-size: 2.8em; 
+            font-weight: bold;
+            font-family: 'Poppins', sans-serif; 
+            box-shadow: none; 
+            display: inline-block; 
+            line-height: 1.2;
+            /* Contorno de preço */
+            text-shadow: 0 0 5px var(--black-friday-secondary), 0 0 10px rgba(220, 20, 60, 0.5);
+        }
+        
+        /* NOVO ESTILO PARA O VALOR TOTAL PARCELADO (Abaixo do preço) */
+        #valor-total-parcelado {
+            color: #fff;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 5px;
+            display: none; /* Inicia oculto */
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        /* === ESTILOS DA CTA (Chamada de Ação) === */
+        #total-a-vista-container {
+            position: absolute;
+            z-index: 5;
+            padding: 2px 8px; 
+            background-color: transparent; 
+            color: orange; 
+            border-radius: 3px; 
+            font-weight: 700;
+            display: none; 
+            pointer-events: none;
+            box-shadow: none;
+            text-transform: uppercase;
+            white-space: nowrap;
+            font-family: 'Luckiest Guy', cursive; 
+            /* Contorno preto na fonte */
+            text-shadow: -1px -1px 0 #000,  
+                          1px -1px 0 #000,
+                         -1px 1px 0 #000,
+                          1px 1px 0 #000;
+            transition: all 0.3s ease;
+            
+            /* POSIÇÃO PADRÃO (Preço Ativo) */
+            top: 190px;
+            right: 5px; 
+            left: auto; 
+            transform: none; 
+            font-size: 10px; 
+        }
+        
+        /* POSIÇÃO E ESTILO ALTERNATIVO DA CTA (Preço Oculto) */
+        .layout-maximize-produto #total-a-vista-container {
+            top: auto;
+            bottom: 70px; /* Posição ajustada */
+            left: 50%;
+            right: auto;
+            transform: translateX(-50%);
+            font-size: 1.5em; 
+            padding: 5px 15px;
+        }
+
+        /* Rodapé/Informações de Contato */
+        #contato-container-rodape {
+            position: absolute;
+            bottom: 5px; 
+            right: 5px; 
+            display: flex;
+            flex-direction: column; 
+            align-items: flex-end; 
+            gap: 5px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .info-rodape {
+            display: flex;
+            align-items: center;
+            gap: 5px; 
+            padding: 5px 10px; 
+            border-radius: 5px; 
+            background-color: rgba(0, 0, 0, 0.4);
+            white-space: nowrap;
+        }
+
+        #contato-telefone {
+            border: 1px solid white;
+        }
+        #endereco-rodape {
+            border: none;
+            padding: 2px 10px; 
+        }
+        
+        .icon-badge-png {
+            width: 15px;
+            height: 15px;
+            vertical-align: middle;
+        }
+        
+        .info-rodape-texto { 
+            color: #fff;
+            font-size: 0.8em; 
+        }
+        
+        #endereco-rodape .info-rodape-texto {
+            font-size: 0.6em;
+            font-weight: 400; 
+            color: #ccc; 
+        }
+
+        /* Estilos da nova seção de legenda/ficha técnica */
+        #legenda-ia-controles, #ficha-tecnica-ia-controles {
+            width: 337.5px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        #legenda-output, #ficha-tecnica-output {
+            width: 100%;
+            height: 100px;
+            margin-bottom: 10px;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            resize: vertical;
+        }
+        .ia-buttons { 
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 10px;
+            width: 100%;
+            margin-top: 10px; 
+        }
+        .ia-buttons button {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            flex-grow: 1;
+        }
+        #ativarLegendaIA, #ativarFichaTecnicaIA {
+            background-color: #DC143C;
+            color: white;
+        }
+        #copiarLegenda, #copiarFichaTecnica {
+            background-color: #337ab7;
+            color: white;
+        }
+        .compartilhar-whatsapp {
+            background-color: #25D366;
+            color: white;
+            font-weight: bold;
+        }
+        
+        /* ==================================== */
+        /* === ANIMAÇÕES DE MOTION AI (MANTIDAS, MAS SÓ APARECEM SE ATIVAS) === */
+        /* ==================================== */
+
+        /* 1. ANIMAÇÃO DE PULSAÇÃO (CTA) */
+        @keyframes pulse {
+            0% { transform: scale(1);
+            opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9;
+            }
+            100% { transform: scale(1); opacity: 1;
+            }
+        }
+        
+        .animar-pulse #total-a-vista-container {
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        /* 2. ANIMAÇÃO DE FLUTUAÇÃO (LOGO) */
+        @keyframes float {
+            0% { transform: translateX(-50%) translateY(0);
+            }
+            50% { transform: translateX(-50%) translateY(-5px);
+            }
+            100% { transform: translateX(-50%) translateY(0);
+            }
+        }
+        
+        .animar-float #logo-tema-img { /* Selector atualizado */
+            animation: float 3s infinite ease-in-out;
+            transform: translateX(-50%) translateY(0); 
+        }
+        .layout-maximize-produto.animar-float #logo-tema-img { /* Selector atualizado */
+             animation: none !important;
+        }
+        
+        /* 3. ANIMAÇÃO DE IMPACTO/ZOOM (PREÇO) */
+        @keyframes zoom-impact {
+             0%, 100% { transform: scale(1);
+             }
+             10% { transform: scale(1.05);
+             }
+             20% { transform: scale(1);
+             }
+        }
+        
+        .animar-impact #produto-preco {
+             animation: zoom-impact 3s infinite ease-in-out;
+             transform-origin: center;
+        }
+        
+        /* 4. ANIMAÇÃO DE BRILHO SUAVE (MEMÓRIA RAM) */
+        @keyframes glow {
+             0%, 100% { box-shadow: 0 0 5px var(--orange-highlight), 0 0 10px rgba(255, 165, 0, 0.4);
+             }
+             50% { box-shadow: 0 0 15px var(--orange-highlight), 0 0 20px rgba(255, 165, 0, 0.8);
+             }
+        }
+        
+        .animar-glow #memoria-ram-display {
+             animation: glow 2s infinite alternate;
+        }
+
+        /* 5. ANIMAÇÃO DE FLUTUAÇÃO NA IMAGEM DO PRODUTO */
+        @keyframes produto-float {
+            0% { transform: translateY(0);
+            }
+            50% { transform: translateY(-8px);
+            } 
+            100% { transform: translateY(0);
+            }
+        }
+
+        .animar-produto-float #produto-imagem {
+            animation: produto-float 4s infinite ease-in-out;
+            transition: transform 0.3s ease-out; 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="controles">
+        <h2>Controles da Oferta</h2>
+        
+        <div class="control-group" style="background: #ffe; padding: 10px; border: 1px solid #ffd700;">
+            <label for="tema-select">🎨 Tema do Encarte</label>
+            <select id="tema-select" onchange="mudarTema()">
+                <option value="padrao">⚫ Padrão (Black Friday)</option>
+                <option value="natal">🎅 Natal (Fundo Especial)</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label for="marca-select">1. Marca do Celular</label>
+            <select id="marca-select">
+                <option value="xiaomi">Xiaomi</option>
+                <option value="apple">Apple</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="modelo-select">2. Modelo do Celular</label>
+            <select id="modelo-select"></select>
+        </div>
+        
+        <div class="control-group">
+            <label for="memoria-ram-select">2a. Memória/RAM</label>
+            <select id="memoria-ram-select"></select>
+        </div>
+
+        <div class="control-group">
+            <label for="valor-input">3. Valor **À VISTA/PIX** (R$)</label>
+            <input type="number" id="valor-input" value="999.99" step="0.01" min="0">
+        </div>
+
+        <div class="control-group">
+            <label for="condicao-select">4. Condição de Pagamento</label>
+            <select id="condicao-select"> 
+                </select>
+        </div>
+
+        <div class="control-group" id="parcelamento-controles" style="display: none;">
+            <label for="parcelas-select">4a. Quantidade de Parcelas</label>
+            <select id="parcelas-select"></select>
+            
+            <label for="valor-total-input">4b. Valor Total da Compra (R$)</label>
+            <input type="number" id="valor-total-input" value="1000.00" step="0.01" min="0">
+        </div>
+        <hr>
+
+        <div class="control-group">
+            <label>Controles de Visibilidade:</label>
+            <div class="control-group-inline">
+                <input type="checkbox" id="ocultar-preco">
+                <label for="ocultar-preco">Ocultar Preço e Forma de Pagamento</label>
+            </div>
+            <div class="control-group-inline">
+                <input type="checkbox" id="ocultar-contato">
+                <label for="ocultar-contato">Ocultar Contato (WhatsApp)</label>
+            </div>
+            <div class="control-group-inline">
+                <input type="checkbox" id="ocultar-endereco">
+                <label for="ocultar-endereco">Ocultar Endereço</label>
+            </div>
+            <div class="control-group-inline">
+                <input type="checkbox" id="ocultar-cta">
+                <label for="ocultar-cta">Ocultar Chamada de Ação (CTA)</label>
+            </div>
+             <div class="control-group-inline">
+                <input type="checkbox" id="ocultar-logo-personalizada">
+                <label for="ocultar-logo-personalizada">Ocultar Logo Personalizada</label>
+            </div>
+            <div class="control-group-inline">
+                <input type="checkbox" id="ocultar-memoria-ram">
+                <label for="ocultar-memoria-ram">Ocultar Memória/RAM no Encarte</label>
+            </div>
+        </div>
+        <hr>
+        
+        <div class="control-group">
+             <label>✨ **Animações de Vídeo (Motion)**:</label>
+            
+             <div class="control-group-inline">
+                 <input type="checkbox" id="ativar-animacoes">
+                 <label for="ativar-animacoes">Ativar Animações de Oferta</label>
+             </div>
+             </div>
+        
+        <div class="control-group">
+            <label for="logo-input">5. Carregar Logo Personalizada (.png/.jpg)</label>
+            <input type="file" id="logo-input" accept="image/png, image/jpeg">
+        </div>
+        
+        <div class="control-group">
+            <label for="instagram-input">6. Nome do Instagram (@)</label>
+            <input type="text" id="instagram-input" value="@Tecmautas_imports.go" maxlength="30">
+        </div>
+
+        <div class="control-group">
+            <label for="contato-input">7. Contato / WhatsApp</label>
+            <input type="text" id="contato-input" value="(99) 99999-9999" maxlength="20">
+        </div>
+        
+        <div class="control-group">
+            <label for="endereco-input">8. Endereço (Texto Manual)</label>
+            <input type="text" id="endereco-input" value="Seu Endereço Aqui" maxlength="40">
+        </div>
+        
+        <div class="control-group">
+            <label for="cta-select">9. Chamada de Ação (CTA)</label>
+            <select id="cta-select">
+                <option value="Imperdível!">Imperdível!</option>
+                <option value="Enquanto Durar o Estoque!">Enquanto Durar o Estoque!</option>
+                <option value="Promoção Limitada!">Promoção Limitada!</option>
+                <option value="Compre Agora!">Compre Agora!</option>
+                <option value="Nos Chame no Zap!">Nos Chame no Zap!</option>
+                <option value="Não Perca!">Não Perca!</option>
+                <option value="Personalizado">Personalizar CTA...</option>
+            </select>
+        </div>
+        <div class="control-group" id="cta-personalizado-container" style="display: none;">
+            <label for="cta-personalizado-input">9a. CTA Personalizada</label>
+            <input type="text" id="cta-personalizado-input" placeholder="Ex: Últimas Unidades!" maxlength="30">
+        </div>
+        <button onclick="salvarEncarte()" 
+                style="padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 5px; width: 100%; cursor: pointer;">
+            Salvar Imagem do Encarte (PNG)
+        </button>
+    </div>
+
+    <div id="encarte-area">
+        <div id="encarte-preview">
+           
+            <img id="logo-tema-img" 
+                 src="https://i.ibb.co/RG4YVHqL/TECMAUTAS-Black-Friday-removebg-preview.png" 
+                 alt="Logo Tema"> <div id="instagram-top-left">
+                <img src="https://i.ibb.co/xqkmcZNc/Verification-Blue-Tick-PNG.png" 
+                      alt="Ícone Verificado" 
+                      class="instagram-badge-top-png">
+                <span id="instagram-nome">@Tecmautas_imports.go</span>
+            </div>
+                  
+            <div id="conteudo-oferta">
+                
+                <span id="memoria-ram-display"></span> 
+                <img id="produto-imagem" src="" alt="Imagem do Produto">
+                <div id="produto-nome">NOME DO PRODUTO AQUI</div>
+                
+                <select id="memoria-ram-select-encarte" style="display: none;"></select> 
+            </div>
+            
+            <div id="preco-container">
+                
+                <div id="parcela-info">12X</div>
+             
+                <div id="produto-preco">
+                    <span id="preco-simbolo">R$</span><span id="preco-valor">999,99</span>
+                </div>
+                
+                <div id="condicao-pagamento">À VISTA</div>
+        
+                <div id="valor-total-parcelado"></div>
+
+            </div>
+
+            <div id="total-a-vista-container">
+                <span id="total-a-vista-texto"></span>
+            </div>
+            
+            <img id="logo-personalizada" src="" alt="Logo do Cliente">
+
+            <div id="contato-container-rodape">
+                <div id="contato-telefone" class="info-rodape">
+                    <img src="https://i.ibb.co/XZgwV8S1/Snap-2025-11-26-06-56-17-removebg-preview.png" 
+                          alt="Ícone WhatsApp" 
+                          class="icon-badge-png">
+                    <span id="numero-whatsapp-texto" class="info-rodape-texto">(99) 99999-9999</span>
+                </div>
+                
+                <div id="endereco-rodape" class="info-rodape" style="display: none;">
+                    <span id="endereco-texto" class="info-rodape-texto">Endereço: Seu Endereço Aqui</span>
+                </div>
+            </div>
+
+            <div id="rodape-contato">
+                <div id="contato-info">
+                    <span id="contato-numero"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div id="legenda-ia-controles">
+            <h3>Legenda para o Story (Geração IA) 🤖</h3>
+            <textarea id="legenda-output" placeholder="Gere sua legenda aqui..." readonly></textarea>
+            <div class="ia-buttons">
+                <button id="ativarLegendaIA">Gerar Legenda IA</button>
+                <button id="copiarLegenda">Copiar Legenda</button>
+                <button class="compartilhar-whatsapp" 
+                        onclick="compartilharWhatsApp('legenda')">Compartilhar no Zap 💬</button>
+            </div>
+        </div>
+
+        <div id="ficha-tecnica-ia-controles">
+            <h3>Ficha Técnica Simplificada (Geração IA) 📑</h3>
+            <textarea id="ficha-tecnica-output" placeholder="Gere a ficha técnica aqui..." readonly></textarea>
+            <div class="ia-buttons">
+                <button id="ativarFichaTecnicaIA">Gerar Ficha Técnica IA</button>
+                <button id="copiarFichaTecnica">Copiar Ficha Técnica</button>
+                <button class="compartilhar-whatsapp" 
+                        onclick="compartilharWhatsApp('ficha')">Compartilhar no Zap 💬</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // === JAVASCRIPT ===
+
+        const modelos = { 
+          xiaomi: { 
+            'Poco X7 Pro': { img: 'https://i.ibb.co/PZ37ZQBh/56b51295abe5648063dfa24601641213-removebg-preview.png', memorias: ['128GB / 6GB RAM', '256GB / 8GB RAM'] }, 
+            'Redmi 14C': { img: 'https://i.ibb.co/svwXmyXJ/1491f8f70ec78d5d5c35087c0fdb56c6-removebg-preview.png', memorias: ['64GB / 4GB RAM', '128GB / 6GB RAM'] }, 
+            'Note 14': { img: 'https://i.im.ge/2025/11/26/4hJnqF.6249826c4ca37bf8f843561ae919e229.png', memorias: ['128GB / 4GB RAM', '128GB / 6GB RAM'] } 
+          }, 
+          apple: { 
+            'iPhone 11': { img: 'https://via.placeholder.com/300x300/f0f0f0/000000?text=Apple+iPhone+11', memorias: ['64GB / 4GB RAM', '128GB / 4GB RAM'] }, 
+            'iPhone 17': { img: 'https://via.placeholder.com/300x300/f0f0f0/000000?text=Apple+iPhone+17', memorias: ['128GB / 8GB RAM', '256GB / 8GB RAM', '512GB / 12GB RAM'] } 
+          } 
+        };
+
+        // URLs da Logo por Tema (NOVO)
+        const logos = {
+            padrao: "https://i.ibb.co/RG4YVHqL/TECMAUTAS-Black-Friday-removebg-preview.png",
+            natal: "https://i.ibb.co/0RRLDW1T/Design-sem-nome-1-removebg-preview.png"
+        };
+        
+        // --- BANCO DE DADOS DE LEGENDA --- 
+        const legendasProduto = { 
+          'Poco X7 Pro': [ 
+            'O poder que você merece por um preço imperdível! 🚀 O Poco X7 Pro na Black Friday é surreal.', 
+            'Velocidade e performance no Poco X7 Pro! Últimas unidades com preço de Black Friday. Corre!', 
+            'Upgrade garantido! Leve o seu Poco X7 Pro hoje e pague só ano que vem. Fale com a gente! 📱' 
+          ], 
+          'Redmi 14C': [ 
+            'Câmera e bateria de respeito! O Redmi 14C está em promoção de Black Friday. Aproveite!', 
+            'Melhor custo-benefício você encontra aqui! O Redmi 14C é perfeito para você. Preços imbatíveis!', 
+            'Sua chance de ter um smartphone novo! Redmi 14C com preço especial. Chame no WhatsApp! 💬' 
+          ], 
+          'Note 14': [ 
+            'Desempenho e elegância no Note 14. Oferta de Black Friday por tempo limitado. Consulte nossas condições.', 
+            'Super Tela, Super Câmera, Super Preço! O Note 14 é o que faltava para o seu dia a dia. Vem pra cá!', 
+            'O Note 14 está te esperando com desconto! Corre para não perder essa super oportunidade. Despachamos para todo o Brasil! 🇧🇷' 
+          ], 
+          'iPhone 11': [ 
+            'A qualidade que você conhece, agora mais acessível! iPhone 11 com preço de cair o queixo. É Black Friday de verdade! 😉', 
+            'iPhone 11: o clássico que nunca sai de moda. Condição especial no Pix ou em até 12x no cartão!', 
+            'Não fique de fora! iPhone 11 em oferta. Estoque limitado. Garanta o seu antes que acabe! 🏃' 
+          ], 
+          'iPhone 17': [ 
+            'O futuro chegou! iPhone 17 com uma super oferta de lançamento na nossa Black Friday! 💎', 
+            'Poder e inovação: experimente a velocidade do novo iPhone 17. Preço promocional por tempo limitado!', 
+            'Leve o iPhone 17 e economize! Parcele em até 12x no cartão. Clique no link da bio! 👆' 
+          ] 
+        };
+        // --- BANCO DE DADOS DE FICHA TÉCNICA (NOVO) --- 
+        const fichaTecnicaProduto = { 
+          'Poco X7 Pro': [ 
+            '* Tela AMOLED 120Hz\n* Câmera Principal de 108MP\n* Bateria de Longa Duração (5000mAh)\n* Processador Snapdragon Poderoso', 
+            '* Câmera Tripla Profissional\n* Carregamento Rápido 67W\n* Design Premium e Leve', 
+            '* Ideal para Jogos Pesados\n* Grande Capacidade de Armazenamento\n* Alto-falantes Estéreo Imersivos' 
+          ], 
+          'Redmi 14C': [ 
+            '* Bateria Gigante 6000mAh\n* Câmera Inteligente 50MP\n* Tela Imersiva 90Hz\n* Ótimo Custo-Benefício', 
+            '* Desempenho Rápido e Eficiente\n* Leitor de Digital Lateral\n* Expansível via MicroSD' 
+          ], 
+          'Note 14': [ 
+            '* Câmera de 64MP com IA\n* Tela Super AMOLED\n* Design Fino e Elegante\n* Processador Octa-core Veloz' 
+          ], 
+          'iPhone 11': [ 
+            '* Sistema de Duas Câmeras\n* Chip A13 Bionic\n* Tela Liquid Retina HD\n* Resiste à Água e Poeira', 
+            '* Face ID Avançado\n* Ótima Performance para Apps\n* Qualidade de Vídeo 4K' 
+          ], 
+          'iPhone 17': [ 
+            '* Tela ProMotion 120Hz\n* Chip A19 Bionic Ultra\n* Câmera 8K (Cinema Mode)\n* Construção em Titânio Aeroespacial', 
+            '* Bateria com 30% mais autonomia\n* Novo Sistema Operacional iOS' 
+          ] 
+        };
+        // Elementos dos Controles
+        const encartePreview = document.getElementById('encarte-preview');
+        const logoImg = document.getElementById('logo-tema-img'); // Elemento da Logo
+        const marcaSelect = document.getElementById('marca-select');
+        const modeloSelect = document.getElementById('modelo-select');
+        const memoriaRamSelect = document.getElementById('memoria-ram-select');
+        const valorInput = document.getElementById('valor-input');
+        const condicaoSelect = document.getElementById('condicao-select');
+        const logoInput = document.getElementById('logo-input');
+        const instagramInput = document.getElementById('instagram-input');
+        const contatoInput = document.getElementById('contato-input');
+        const enderecoInput = document.getElementById('endereco-input');
+        const ctaSelect = document.getElementById('cta-select');
+        const ctaPersonalizadoContainer = document.getElementById('cta-personalizado-container');
+        const ctaPersonalizadoInput = document.getElementById('cta-personalizado-input');
+        const parcelasSelect = document.getElementById('parcelas-select');
+        const valorTotalInput = document.getElementById('valor-total-input');
+        const parcelamentoControles = document.getElementById('parcelamento-controles');
+        
+        // Controles de Visibilidade
+        const ocultarPreco = document.getElementById('ocultar-preco');
+        const ocultarContato = document.getElementById('ocultar-contato');
+        const ocultarEndereco = document.getElementById('ocultar-endereco');
+        const ocultarCta = document.getElementById('ocultar-cta');
+        const ocultarLogoPersonalizada = document.getElementById('ocultar-logo-personalizada');
+        const ocultarMemoriaRam = document.getElementById('ocultar-memoria-ram');
+        const ativarAnimacoes = document.getElementById('ativar-animacoes');
+
+        // Elementos do Encarte
+        const produtoImagem = document.getElementById('produto-imagem');
+        const nomeProduto = document.getElementById('produto-nome');
+        const memoriaRamDisplay = document.getElementById('memoria-ram-display');
+        const precoContainer = document.getElementById('preco-container');
+        const precoValor = document.getElementById('preco-valor');
+        const condicaoPagamento = document.getElementById('condicao-pagamento');
+        const logoPersonalizada = document.getElementById('logo-personalizada');
+        const instagramNome = document.getElementById('instagram-nome');
+        const contatoTelefone = document.getElementById('contato-telefone');
+        const numeroWhatsappTexto = document.getElementById('numero-whatsapp-texto');
+        const enderecoRodape = document.getElementById('endereco-rodape');
+        const enderecoTexto = document.getElementById('endereco-texto');
+        const parcelaInfo = document.getElementById('parcela-info');
+        const valorTotalParceladoDiv = document.getElementById('valor-total-parcelado');
+        const totalAVistaContainer = document.getElementById('total-a-vista-container');
+        const totalAVistaTexto = document.getElementById('total-a-vista-texto');
+        const produtoPrecoDiv = document.getElementById('produto-preco'); 
+        // Elementos da Legenda IA
+        const legendaOutput = document.getElementById('legenda-output');
+        const ativarLegendaIA = document.getElementById('ativarLegendaIA');
+        const copiarLegenda = document.getElementById('copiarLegenda'); 
+        // Elementos da Ficha Técnica IA
+        const fichaTecnicaOutput = document.getElementById('ficha-tecnica-output');
+        const ativarFichaTecnicaIA = document.getElementById('ativarFichaTecnicaIA');
+        const copiarFichaTecnica = document.getElementById('copiarFichaTecnica'); 
+
+
+        // === FUNÇÃO DE TROCAR TEMA (NOVO) ===
+        function mudarTema() {
+            const tema = document.getElementById('tema-select').value;
+            
+            if (tema === 'natal') {
+                encartePreview.classList.add('tema-natal');
+                logoImg.src = logos.natal; 
+                // Define a borda e o contorno do preço para Dourado
+                document.documentElement.style.setProperty('--black-friday-secondary', '#FFD700'); 
+            } else {
+                encartePreview.classList.remove('tema-natal');
+                logoImg.src = logos.padrao;
+                // Volta para o Vermelho Padrão
+                document.documentElement.style.setProperty('--black-friday-secondary', '#DC143C'); 
+            }
+            atualizarEncarte();
+        }
+        // === FIM FUNÇÃO DE TROCAR TEMA ===
+
+
+        // === FUNÇÕES DE ARMAZENAMENTO LOCAL ===
+        function salvarValor(key, value) { try { localStorage.setItem(key, value);
+        } catch (e) { console.warn(`Erro ao salvar no localStorage para a chave ${key}:`, e);
+        } } 
+        function carregarValor(key, defaultValue = '') { try { return localStorage.getItem(key) || defaultValue;
+        } catch (e) { console.warn(`Erro ao carregar do localStorage para a chave ${key}:`, e); return defaultValue;
+        } } 
+        function carregarValoresIniciais() { 
+          contatoInput.value = formatarTelefone(carregarValor('encarte_contato_whatsapp', '(99) 99999-9999')); 
+          instagramInput.value = carregarValor('encarte_instagram', '@Tecmautas_imports.go'); 
+          enderecoInput.value = carregarValor('encarte_endereco', 'Seu Endereço Aqui');
+          document.getElementById('tema-select').value = carregarValor('encarte_tema', 'padrao'); // Carrega o tema
+          
+          const logoSalva = carregarValor('encarte_logo_personalizada'); 
+          if (logoSalva) { 
+            logoPersonalizada.src = logoSalva; 
+          } else { 
+            logoPersonalizada.src = '';
+          } 
+          legendaOutput.value = carregarValor('encarte_ultima_legenda', ''); 
+          fichaTecnicaOutput.value = carregarValor('encarte_ultima_ficha', ''); 
+        } 
+        // ======================================= 
+
+        function formatarTelefone(value) { 
+          let num = value.replace(/\D/g, '');
+          let formattedNum = ''; 
+          if (num.length > 0) { 
+            formattedNum = '(' + num.substring(0, 2); 
+          } 
+          if (num.length >= 2) { 
+            formattedNum += ') ';
+          } 
+          if (num.length > 2) { 
+            formattedNum += num.substring(2, 3); 
+          } 
+          if (num.length > 3) { 
+            formattedNum += num.substring(3, 7) + '-'; 
+          } 
+          if (num.length > 7) { 
+            formattedNum += num.substring(7, 11); 
+          } 
+          return formattedNum;
+        }
+
+        // --- FUNÇÕES DE COMPARTILHAMENTO ---
+        function compartilharWhatsApp(tipo) {
+            let linkCompleto = '';
+            const linkContato = contatoInput.value.replace(/\D/g, '');
+            const cta = totalAVistaTexto.textContent;
+            const nomeProdutoOferta = nomeProduto.textContent;
+
+            if (tipo === 'legenda') {
+                const texto = legendaOutput.value;
+                if (!texto) {
+                    alert('Gere a Legenda IA primeiro!');
+                    return;
+                }
+                // Texto simplificado, sem a instrução de salvar a imagem
+                linkCompleto = `*LEGENDA - ${nomeProdutoOferta}*\n\n${texto}\n\n*${cta}*\n\n📲 Nosso WhatsApp: ${linkContato}`;
+            } else if (tipo === 'ficha') {
+                const texto = fichaTecnicaOutput.value;
+                if (!texto) {
+                    alert('Gere a Ficha Técnica IA primeiro!');
+                    return;
+                }
+                // Texto simplificado, sem a instrução de salvar a imagem
+                linkCompleto = `*FICHA TÉCNICA - ${nomeProdutoOferta}*\n${memoriaRamSelect.value}\n\n${texto}\n\n*${cta}*\n\n📲 Nosso WhatsApp: ${linkContato}`;
+            } else { return; } 
+
+            // 2. Tenta salvar o encarte (inicia o download)
+            salvarEncarte();
+            
+            // 3. Abre o link do WhatsApp com o texto, após um breve atraso
+            setTimeout(() => { 
+              const textoCodificado = encodeURIComponent(linkCompleto); 
+              window.open(`https://api.whatsapp.com/send?text=${textoCodificado}`, '_blank'); 
+            }, 500);
+        }
+        // --- FUNÇÕES DE GERAÇÃO E CÓPIA IA --- 
+        function gerarLegendaIA() { 
+          const modelo = modeloSelect.value;
+          const nomeMarca = marcaSelect.value === 'apple' ? 'iPhone' : 'Xiaomi'; 
+          const nomeCompleto = modelo || (marcaSelect.value ? `${nomeMarca} - Sem Modelo Selecionado` : 'Produto Genérico'); 
+          let sugestoes = legendasProduto[modelo] || [ 
+            `Confira a super oferta Black Friday! ${nomeCompleto} com preço que não volta mais! 🛒`, 
+            `Não perca tempo! Esse ${nomeCompleto} está com um desconto incrível. Chame no WhatsApp e garanta o seu! ⚡`, 
+            `Oferta exclusiva por tempo limitado! O ${nomeCompleto} que você sempre quis, agora na sua mão. 💰` 
+          ]; 
+          const legendaAleatoria = sugestoes[Math.floor(Math.random() * sugestoes.length)];
+          legendaOutput.value = legendaAleatoria; 
+          salvarValor('encarte_ultima_legenda', legendaAleatoria); 
+        } 
+        function copiarLegendaTexto() { 
+          legendaOutput.select(); 
+          legendaOutput.setSelectionRange(0, 99999); 
+          try { 
+            document.execCommand('copy');
+            alert('Legenda copiada para a área de transferência!'); 
+          } catch (err) { 
+            console.error('Falha ao copiar:', err);
+            alert('Erro ao copiar a legenda. Tente selecionar e copiar manualmente.'); 
+          } 
+        } 
+        function gerarFichaTecnicaIA() { 
+          const modelo = modeloSelect.value;
+          const memoria = memoriaRamSelect.value; 
+          let sugestoes = fichaTecnicaProduto[modelo] || [ 
+            `* ${memoria} de Memória\n* Câmera de alta resolução\n* Bateria de longa duração\n* Design moderno e premium`, 
+          ];
+          // Se houver ficha específica, escolhe uma aleatória. Se não, usa a genérica.
+          let fichaTexto;
+          if (fichaTecnicaProduto[modelo]) { 
+            const fichaAleatoria = sugestoes[Math.floor(Math.random() * sugestoes.length)]; 
+            if (fichaAleatoria.includes(memoria)) { 
+              fichaTexto = fichaAleatoria;
+            } else {
+              fichaTexto = `* ${memoria}\n` + fichaAleatoria;
+            }
+          } else {
+             fichaTexto = sugestoes[0];
+          }
+          
+          fichaTecnicaOutput.value = fichaTexto;
+          salvarValor('encarte_ultima_ficha', fichaTexto); 
+        }
+        function copiarFichaTecnicaTexto() { 
+          fichaTecnicaOutput.select(); 
+          fichaTecnicaOutput.setSelectionRange(0, 99999); 
+          try { 
+            document.execCommand('copy'); 
+            alert('Ficha Técnica copiada para a área de transferência!'); 
+          } catch (err) { 
+            console.error('Falha ao copiar:', err);
+            alert('Erro ao copiar a Ficha Técnica. Tente selecionar e copiar manualmente.'); 
+          } 
+        }
+
+        // --- FUNÇÕES DE PREENCHIMENTO E ATUALIZAÇÃO ---
+        function preencherMemoriaRAM() { 
+          const marca = marcaSelect.value; 
+          const modelo = modeloSelect.value; 
+          memoriaRamSelect.innerHTML = ''; 
+          if (modelo && modelos[marca] && modelos[marca][modelo]) { 
+            const memorias = modelos[marca][modelo].memorias;
+            memorias.forEach(memoria => { 
+              const optionControl = document.createElement('option'); 
+              optionControl.value = memoria; 
+              optionControl.textContent = memoria; 
+              memoriaRamSelect.appendChild(optionControl); 
+            });
+          } else { 
+            const option = document.createElement('option'); 
+            option.value = ''; 
+            option.textContent = 'N/A'; 
+            memoriaRamSelect.appendChild(option); 
+          } 
+          atualizarEncarte();
+        } 
+        function preencherModelos() { 
+          const marcaSelecionada = marcaSelect.value; 
+          const modelosDaMarca = modelos[marcaSelecionada]; 
+          modeloSelect.innerHTML = ''; 
+          const optionVazia = document.createElement('option');
+          optionVazia.value = ''; 
+          optionVazia.textContent = 'Selecione o Modelo...'; 
+          modeloSelect.appendChild(optionVazia); 
+          for (const modelo in modelosDaMarca) { 
+            const option = document.createElement('option');
+            option.value = modelo; 
+            option.textContent = modelo; 
+            modeloSelect.appendChild(option); 
+          } 
+          preencherMemoriaRAM(); 
+        } 
+        function preencherCondicoes() { 
+          const condicoes = [ 
+            'À VISTA', 
+            'NO PIX', 
+            'NO ATACADO', 
+            'NO BOLETO', 
+            'EM ATÉ 12X NO CARTÃO' 
+          ];
+          condicaoSelect.innerHTML = ''; 
+          condicoes.forEach(condicao => { 
+            const option = document.createElement('option'); 
+            option.value = condicao; 
+            option.textContent = condicao; 
+            condicaoSelect.appendChild(option); 
+          });
+          condicaoSelect.value = 'À VISTA'; 
+        } 
+        function preencherParcelas() { 
+          parcelasSelect.innerHTML = '';
+          for (let i = 2; i <= 18; i++) { 
+            const option = document.createElement('option'); 
+            option.value = i;
+            option.textContent = i + 'x'; 
+            parcelasSelect.appendChild(option); 
+          } 
+          parcelasSelect.value = 12; 
+        } 
+        function carregarLogo(event) { 
+          const arquivo = event.target.files[0];
+          if (arquivo) { 
+            const reader = new FileReader(); 
+            reader.onload = function(e) { 
+              logoPersonalizada.src = e.target.result; 
+              salvarValor('encarte_logo_personalizada', e.target.result); 
+              atualizarEncarte(); 
+            } 
+            reader.readAsDataURL(arquivo);
+          } else { 
+            logoPersonalizada.src = ''; 
+            salvarValor('encarte_logo_personalizada', ''); 
+            atualizarEncarte(); 
+          } 
+        } 
+        
+        function atualizarEncarte() { 
+          const marca = marcaSelect.value;
+          const modelo = modeloSelect.value; 
+          const memoriaRam = memoriaRamSelect.value; 
+          const valorBruto = parseFloat(valorInput.value); 
+          const instagram = instagramInput.value || "@sua_loja";
+          const condicao = condicaoSelect.value; 
+          const endereco = enderecoInput.value.trim(); 
+          const ctaSelecionada = ctaSelect.value; 
+          const parcelas = parseInt(parcelasSelect.value); 
+          const valorTotalBruto = parseFloat(valorTotalInput.value);
+          const precoOculto = ocultarPreco.checked; 
+          const animacoesAtivas = ativarAnimacoes.checked;
+          
+          // --- 1. LÓGICA DO PRODUTO (IMAGEM E NOME) ---
+          if (modelo && modelos[marca] && modelos[marca][modelo]) {
+            produtoImagem.src = modelos[marca][modelo].img;
+            nomeProduto.textContent = modelo;
+          } else {
+            produtoImagem.src = '';
+            nomeProduto.textContent = 'SELECIONE UM MODELO';
+          }
+          
+          // Lógica da Memória RAM
+          if (!ocultarMemoriaRam.checked && memoriaRam) {
+            memoriaRamDisplay.style.display = 'block';
+            memoriaRamDisplay.textContent = memoriaRam;
+          } else {
+            memoriaRamDisplay.style.display = 'none';
+            memoriaRamDisplay.textContent = '';
+          }
+          
+          // --- 2. LÓGICA DO LAYOUT MESTRE (OCULTAR PREÇO) --- 
+          if (precoOculto) { 
+            // MODO MAXIMIZAR PRODUTO / CTA INFERIOR 
+            encartePreview.classList.add('layout-maximize-produto');
+            // OCULTA PREÇO E CONDIÇÃO DE PAGAMENTO 
+            precoContainer.style.display = 'none'; 
+            parcelamentoControles.style.display = 'none'; 
+            valorInput.disabled = false;
+          } else { 
+            // MODO PADRÃO (PREÇO ATIVO) 
+            encartePreview.classList.remove('layout-maximize-produto'); 
+            // EXIBE PREÇO E CONDIÇÃO DE PAGAMENTO 
+            precoContainer.style.display = 'flex';
+            
+            // LÓGICA DE EXIBIÇÃO DA FORMA DE PAGAMENTO 
+            if (condicao.includes('CARTÃO') || condicao.includes('BOLETO')) { 
+              // LÓGICA DE PARCELAMENTO 
+              parcelamentoControles.style.display = 'block';
+              parcelaInfo.style.display = 'block'; 
+              valorTotalParceladoDiv.style.display = 'block'; 
+              condicaoPagamento.style.display = 'none'; 
+              valorInput.disabled = true; 
+              const valorDaParcela = valorTotalBruto / parcelas;
+              precoValor.textContent = valorDaParcela.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); 
+              parcelaInfo.textContent = `${parcelas}X`;
+              const totalFormatado = valorTotalBruto.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); 
+              let tipoPagamento = condicao.includes('CARTÃO') ? "Cartão" : "Boleto";
+              valorTotalParceladoDiv.textContent = `Total no ${tipoPagamento}: R$ ${totalFormatado}`; 
+            } else { 
+              // 'À VISTA', 'NO PIX', 'NO ATACADO' 
+              // LÓGICA SIMPLES (À VISTA) 
+              parcelamentoControles.style.display = 'none';
+              parcelaInfo.style.display = 'none'; 
+              valorTotalParceladoDiv.style.display = 'none'; 
+              condicaoPagamento.style.display = 'block'; 
+              valorInput.disabled = false;
+              const valorFormatado = valorBruto.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); 
+              precoValor.textContent = valorFormatado; 
+              condicaoPagamento.textContent = condicao;
+            } 
+            // Lógica para aplicar a classe de redução de tamanho 
+            if (condicao === 'EM ATÉ 12X NO CARTÃO') { 
+              condicaoPagamento.classList.add('texto-pequeno-cartao');
+            } else { 
+              condicaoPagamento.classList.remove('texto-pequeno-cartao'); 
+            } 
+          } 
+          
+          // --- 3. LÓGICA DE VISIBILIDADE DA CTA (Chamada de Ação) --- 
+          let ctaFinal = '';
+          if (ctaSelecionada === 'Personalizado') {
+            ctaPersonalizadoContainer.style.display = 'block';
+            ctaFinal = ctaPersonalizadoInput.value || 'IMPERDÍVEL!';
+          } else {
+            ctaPersonalizadoContainer.style.display = 'none';
+            ctaFinal = ctaSelecionada;
+          }
+
+          if (!ocultarCta.checked) {
+            totalAVistaContainer.style.display = 'block';
+            totalAVistaTexto.textContent = ctaFinal;
+          } else {
+            totalAVistaContainer.style.display = 'none';
+            totalAVistaTexto.textContent = '';
+          }
+          
+          // --- 4. LÓGICA DE CONTATO E INSTAGRAM ---
+          instagramNome.textContent = instagram;
+          numeroWhatsappTexto.textContent = contatoInput.value;
+          enderecoTexto.textContent = `Endereço: ${endereco}`;
+          
+          if (!ocultarContato.checked) {
+            contatoTelefone.style.display = 'flex';
+          } else {
+            contatoTelefone.style.display = 'none';
+          }
+          
+          if (endereco && !ocultarEndereco.checked) {
+            enderecoRodape.style.display = 'flex';
+          } else {
+            enderecoRodape.style.display = 'none';
+          }
+
+          if (ocultarLogoPersonalizada.checked || !logoPersonalizada.src) {
+            logoPersonalizada.style.display = 'none';
+          } else {
+            logoPersonalizada.style.display = 'block';
+          }
+
+          // --- 5. LÓGICA DE ANIMAÇÕES ---
+          if (animacoesAtivas) {
+            encartePreview.classList.add('animar-pulse', 'animar-float', 'animar-impact', 'animar-glow', 'animar-produto-float');
+          } else {
+            encartePreview.classList.remove('animar-pulse', 'animar-float', 'animar-impact', 'animar-glow', 'animar-produto-float');
+          }
+        }
+
+        // --- FUNÇÃO: SALVAR IMAGEM (PNG) --- 
+        window.salvarEncarte = function() { 
+          const encarteElement = document.getElementById('encarte-preview');
+          const produtoNome = nomeProduto.textContent.replace(/[^a-zA-Z0-9]/g, '_'); 
+          // Desabilita temporariamente as animações para tirar o "print" estático 
+          const animacoesAtivasAntes = ativarAnimacoes.checked;
+          if (animacoesAtivasAntes) { 
+            encartePreview.classList.remove('animar-pulse', 'animar-float', 'animar-impact', 'animar-glow', 'animar-produto-float'); 
+          } 
+          
+          html2canvas(encarteElement, { allowTaint: true, useCORS: true, scale: 2 }).then(function(canvas) { 
+            // Reabilita as animações após a captura 
+            if (animacoesAtivasAntes) { 
+              encartePreview.classList.add('animar-pulse', 'animar-float', 'animar-impact', 'animar-glow', 'animar-produto-float'); 
+            } 
+            const imgData = canvas.toDataURL('image/png'); 
+            const link = document.createElement('a'); 
+            link.href = imgData; 
+            link.download = `story_oferta_${produtoNome}.png`; 
+            link.click(); 
+          }).catch(function(error) { 
+            console.error('Erro ao salvar o encarte:', error); 
+            alert('Ocorreu um erro ao salvar a imagem. Verifique o console para mais detalhes.'); 
+            // Tentar reabilitar animações mesmo em erro 
+            if (animacoesAtivasAntes) { 
+              encartePreview.classList.add('animar-pulse', 'animar-float', 'animar-impact', 'animar-glow', 'animar-produto-float'); 
+            } 
+          });
+        }
+
+        // --- LISTENERS E INICIALIZAÇÃO ---
+
+        // LISTENERS PARA INPUTS E SELECTS
+        marcaSelect.addEventListener('change', preencherModelos);
+        modeloSelect.addEventListener('change', preencherMemoriaRAM);
+        memoriaRamSelect.addEventListener('change', atualizarEncarte);
+        valorInput.addEventListener('input', atualizarEncarte);
+        condicaoSelect.addEventListener('change', atualizarEncarte);
+        ctaSelect.addEventListener('change', atualizarEncarte);
+        ctaPersonalizadoInput.addEventListener('input', atualizarEncarte);
+        parcelasSelect.addEventListener('change', atualizarEncarte);
+        valorTotalInput.addEventListener('input', atualizarEncarte);
+        logoInput.addEventListener('change', carregarLogo);
+        
+        instagramInput.addEventListener('input', function(e) {
+            instagramNome.textContent = e.target.value;
+            salvarValor('encarte_instagram', e.target.value);
+            atualizarEncarte();
+        });
+        contatoInput.addEventListener('input', function(e) {
+            const valorFormatado = formatarTelefone(e.target.value);
+            e.target.value = valorFormatado;
+            salvarValor('encarte_contato_whatsapp', valorFormatado);
+            atualizarEncarte(); 
+        });
+        enderecoInput.addEventListener('input', function(e) {
+            salvarValor('encarte_endereco', e.target.value);
+            atualizarEncarte();
+        });
+        
+        // LISTENERS PARA OS CHECKBOXES
+        ocultarPreco.addEventListener('change', atualizarEncarte);
+        ocultarContato.addEventListener('change', atualizarEncarte);
+        ocultarEndereco.addEventListener('change', atualizarEncarte);
+        ocultarCta.addEventListener('change', atualizarEncarte);
+        ocultarLogoPersonalizada.addEventListener('change', atualizarEncarte);
+        ocultarMemoriaRam.addEventListener('change', atualizarEncarte);
+        ativarAnimacoes.addEventListener('change', atualizarEncarte); 
+
+        // LISTENERS PARA OS BOTÕES DE LEGENDA
+        ativarLegendaIA.addEventListener('click', gerarLegendaIA);
+        copiarLegenda.addEventListener('click', copiarLegendaTexto);
+        
+        // LISTENERS PARA OS BOTÕES DE FICHA TÉCNICA
+        ativarFichaTecnicaIA.addEventListener('click', gerarFichaTecnicaIA);
+        copiarFichaTecnica.addEventListener('click', copiarFichaTecnicaTexto);
+
+
+        // Chamadas iniciais
+        carregarValoresIniciais(); 
+        preencherModelos();
+        preencherCondicoes(); 
+        preencherParcelas(); 
+        mudarTema(); // ADICIONADO PARA CARREGAR O TEMA SALVO OU PADRÃO
+        
+    </script>
+</body>
+</html>
